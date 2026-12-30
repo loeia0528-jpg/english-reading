@@ -149,6 +149,62 @@ h2{font-size:1.18rem;margin:0 0 6px}
 }
 @media(max-width:360px){main{width:calc(100% - 22px)}.brand h1{font-size:1.05rem}.tool{padding:0 6px}.tool.night{width:32px}.picker svg:first-child,.tools .old svg{display:none}.sheet{padding:14px 16px 18px}.tab{min-width:50px}.picker{gap:5px}.line{font-size:1.34rem}.status .divider{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+.stems{padding:11px 0 2px;margin-top:11px;border-top:1px solid color-mix(in srgb,var(--red),transparent 81%);font-size:.94rem}
+.stems>div{display:flex;align-items:baseline;gap:10px;padding:2px 0}
+.stems b{font-size:.81rem;font-weight:550;min-width:2em;color:var(--muted);flex:none}
+.stems .en{font-size:1.1rem;color:var(--red);margin-right:4px;font-weight:650}
+.stems span{overflow-wrap:anywhere}
+.memo-btn{display:flex;align-items:center;text-align:left;justify-content:flex-start;gap:8px;width:100%;border:1px solid var(--line);border-radius:11px;padding:10px 13px;min-height:48px;background:var(--sheet);color:var(--green);margin-top:15px}
+.memo-btn svg{width:19px;height:19px}
+.memo-btn svg:last-child{width:15px;transform:rotate(-90deg)}
+.memo-btn span{font-size:.86rem;margin-left:auto;color:var(--muted)}
+#notes-dialog{width:min(560px,calc(100% - 26px));height:min(790px,89dvh);max-height:91dvh;max-width:none}
+.memo-head{flex:none;border-bottom:1px solid var(--line);padding:10px 23px 14px}
+.memo-head .row{gap:6px}
+#memo-prev{color:var(--green);min-height:38px;font-size:.88rem;padding:0 9px;background:var(--fresh)}
+#memo-exit{margin-right:-10px}
+.memo-source{font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums}
+#memo-title{font-size:1.85rem;line-height:1.25;overflow-wrap:anywhere;color:var(--red);margin:0;outline:none}
+#memo-mask{font-size:.9rem;padding:6px 11px;min-height:39px;color:var(--green);background:var(--fresh);border-radius:9px;flex:none}
+#memo-mask[aria-pressed=true]{color:var(--red);background:var(--tint)}
+#memo-body{padding:0 23px calc(19px + env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain}
+.memo-info summary{color:var(--muted);cursor:pointer;font-size:.92rem;padding:12px 0;min-height:44px}
+.memo-info .defs{margin:0;border:none;padding-top:0}
+.context-line{margin:10px 0 16px;overflow-wrap:anywhere;font-size:1.05rem;line-height:1.9}
+.context-line span{margin:0 .19em}
+.context-line mark{background:var(--tint);color:var(--red);border-radius:3px;font-weight:700}
+#memo-body .stems{margin:0 0 10px;padding:8px 0 0;border-color:var(--line)}
+.word-note{background:var(--fresh);border-radius:10px;padding:12px 15px;line-height:1.8;margin:3px 0 15px;overflow-wrap:anywhere}
+.word-note p{margin:0}
+.recall-hint,.origin{color:var(--muted);font-size:.86rem;line-height:1.7}
+.origin{margin:18px 0 4px}
+.set{margin:14px 0 20px}
+.set h3{display:flex;align-items:baseline;justify-content:space-between;font-weight:650;font-size:.94rem;letter-spacing:.025em;padding:0 0 6px;margin:0;color:var(--green);border-bottom:1px solid var(--line)}
+.set h3 small{color:var(--muted);font-size:.79rem;letter-spacing:0;font-weight:450}
+.linkrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;border-bottom:1px solid var(--line);gap:7px}
+.linkrow button{display:block;text-align:left;overflow-wrap:anywhere;min-height:48px;padding:10px 0;line-height:1.4}
+.linkrow .en{display:block;font-size:1.18rem;font-weight:600;color:var(--red)}
+.other-word small{display:block;color:var(--muted);font-size:.79rem;margin-top:2px}
+.linkrow .meaning{text-align:right;font-size:1rem}
+.linkrow .reveal{color:var(--green);font-size:.88rem;justify-self:end;padding:8px 14px;background:var(--fresh);border-radius:8px;min-height:38px;margin:6px 0}
+@media(hover:hover){.linkrow:hover,.memo-info summary:hover{background:var(--bg)}.memo-btn:hover{border-color:var(--green)}}
+@media(max-width:620px){
+ #notes-dialog{width:100%;height:89dvh;max-height:94dvh;margin:auto 0 0;border-radius:20px 20px 0 0}
+ #memo-body{padding-left:19px;padding-right:19px}
+ .memo-head{padding:9px 19px 13px}
+ #memo-title{font-size:1.58rem}
+ .stems>div{gap:7px}
+ .stems b{font-size:.8rem}
+ .memo-btn{padding:9px 10px;gap:5px}
+ .memo-btn strong{font-size:.94rem}
+ .memo-btn span{font-size:.81rem}
+ .linkrow .en{font-size:1.12rem}
+ #memo-prev{font-size:.83rem;padding:0 7px}
+ .memo-source{font-size:.8rem}
+ .memo-head .row{gap:3px}
+}
+@media(max-width:350px){.memo-btn svg:last-child{display:none}.memo-source{font-size:.76rem}#memo-mask{padding:5px 7px}#memo-title{font-size:1.42rem}}
+
 </style>
 </head>
 <body>
@@ -191,7 +247,19 @@ h2{font-size:1.18rem;margin:0 0 6px}
   </div>
   <div id="results"></div>
 </dialog>
-<script src="lessons.js"></script>
-<script src="reader.js"></script>
+<dialog id="notes-dialog" aria-labelledby="memo-title">
+  <div class="memo-head">
+    <div class="row">
+      <button id="memo-prev" class="plain" type="button" hidden>返回上个词</button>
+      <span class="memo-source" id="memo-source"></span>
+      <button class="plain close" type="button" id="memo-exit" aria-label="关闭串记"></button>
+    </div>
+    <div class="row memo-name"><h2 class="en" id="memo-title" lang="en" tabindex="-1"></h2><button id="memo-mask" type="button" aria-pressed="false">遮住词义</button></div>
+  </div>
+  <div id="memo-body"></div>
+</dialog>
+<script src="lessons.js?v=3304b"></script>
+<script src="memory.js?v=3304b"></script>
+<script src="reader.js?v=3304b"></script>
 </body>
 </html>

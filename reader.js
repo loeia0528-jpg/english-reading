@@ -63,16 +63,167 @@ function bookmark(l,compact=false){
 function sentence(l){
   return '<p class="line" lang="zh-CN">'+tpl(group().lines[l],n=>'<button lang="en" data-word="'+n+'" class="word '+(marked===n?'marked':'')+'" aria-expanded="'+(n===opened)+'">'+escapeHTML(group().words[n][0])+'</button>')+'</p>';
 }
-function definition(n,close=true){
-  const [word,sense,defs]=group().words[n];
+function fullDefinition(defs){
   const parsed=escapeHTML(defs).split(/ (?=[a-z]+\. )/).reduce((acc,entry)=>{
     if(acc.length && /^[a-z]+\.$/.test(acc[acc.length-1])) acc[acc.length-1]+=' '+entry;
     else acc.push(entry);return acc;
   },[]).map(d=>'<p>'+d.replace(/^((?:[a-z]+\. )+)/,'<span>$1</span>')+'</p>').join('');
-  return '<section class="detail" aria-label="单词释义" aria-live="polite"><div class="wordheader"><h3 class="en" lang="en">'+escapeHTML(word)+'</h3>'+(close?'<button class="plain close" aria-label="收起释义" data-action="hide">'+icon('close')+'</button>':'')+'</div><div class="sense"><small>句中义</small>'+escapeHTML(sense)+'</div><div class="defs">'+parsed+'</div><div class="notes">第 '+(g+1)+' 组 · 词号 '+(g*20+n+1)+'</div></section>';
+  return parsed;
 }
+// A cross-reference always points to one of the 3,304 original numbered entries.
+const allWords=groups.flatMap(gr=>gr.words);
+const bookData=typeof studyBook==='undefined'?null:studyBook;
+const memoryIndex=allWords.map(()=>({sections:new Map(),clues:[],tips:[]}));
+const nearWordPairs=new Set();
+const names={f:'派生与同族',n:'近义词',d:'易混辨析',o:'反义与对照',r:'同词根',c:'合成词',a:'同词缀',t:'场景联想'};
+const orderKinds=['f','n','o','d','r','c','t','a'];
+const wordAt=i=>allWords[i][0];
+const enLabel=i=>'<span class="en" lang="en">'+escapeHTML(wordAt(i))+'</span>';
+const shortDef=i=>allWords[i][2].replace(/^(?:[a-z]+\.\s*)+/,'').split(/[；，]| [a-z]+\. /)[0];
+function addLink(i,k,j,sense,label='',sourceSense=''){
+  if(j===i)return;
+  const sect=memoryIndex[i].sections;
+  if(!sect.has(k))sect.set(k,new Map());
+  const group=sect.get(k);
+  if(!group.has(j))group.set(j,{j,sense,label,sourceSense});
+}
+for(const [k,label,items]of bookData?.families||[]){
+  for(const [i,origin]of items) for(const [j,sense]of items) addLink(i,k,j,sense,label,origin);
+}
+for(const [a,b,gloss]of bookData?.close||[]){
+  for(const [i,j]of [[a,b],[b,a]]){
+    addLink(i,'n',j,gloss);
+    nearWordPairs.add(wordAt(i)+'|'+wordAt(j));
+  }
+}
+for(const [ids,note]of bookData?.tips||[])for(const i of ids)memoryIndex[i].tips.push(note);
+for(const [kind,part,desc,ids]of bookData?.stems||[]){
+  for(const i of ids){
+    const obj=memoryIndex[i];
+    obj.clues.push({kind,part,desc});
+    if(kind==='c'){
+      for(const j of desc)addLink(i,'c',j,shortDef(j),'组成部分');
+    }else if(kind==='r'){
+      for(const j of ids)addLink(i,'r',j,shortDef(j),part);
+    }else if(ids.length>1){
+      // A few examples suffice for a very common suffix.
+      const byLength=ids.filter(j=>j!==i && !obj.sections.get('f')?.has(j)).sort((a,b)=>wordAt(a).length-wordAt(b).length);
+      for(const j of byLength.slice(0,3))addLink(i,'a',j,shortDef(j),part);
+    }
+  }
+}
+function sectionsFor(i){
+  const sections=memoryIndex[i].sections,out=[];
+  const shown=new Set();
+  for(const k of orderKinds){
+    const rows=[...(sections.get(k)?.values()||[])].filter(({j})=>!shown.has(j)).map(row=>{
+      if(k==='f'){
+        const synonym=sections.get('n')?.get(row.j),contrast=sections.get('o')?.get(row.j);
+        if(synonym)return {...synonym,label:'近义词'};
+        if(contrast)return {...contrast,label:'反义与对照'};
+        if(sections.get('d')?.has(row.j))return {...row,label:'易混辨析'};
+      }
+      return row;
+    });
+    if(!rows.length)continue;
+    if(k==='a' && shown.size>=4)continue;
+    for(const {j} of rows)shown.add(j);
+    out.push({k,rows});
+  }
+  return out;
+}
+function stemMarkup(i){
+  const clues=memoryIndex[i].clues;
+  if(!clues.length)return '';
+  return '<div class="stems">'+clues.map(({kind,part,desc})=>{
+    if(kind==='c')return '<div><b>合成</b><span>'+desc.map(enLabel).join(' ＋ ')+'</span></div>';
+    const what=kind==='r'?'词根或词干':part.startsWith('-')?'后缀':'前缀';
+    return '<div><b>'+what+'</b><span><strong lang="en" class="en">'+escapeHTML(part)+'</strong> '+escapeHTML(desc)+'</span></div>';
+  }).join('')+'</div>';
+}
+function memoButton(i){
+  if(!bookData)return '<div class="notes">串记内容未加载，请联网刷新。短句和自测仍可使用。</div>';
+  const rows=sectionsFor(i),count=rows.reduce((s,section)=>s+section.rows.length,0);
+  return '<button type="button" class="memo-btn" data-memo="'+i+'" aria-haspopup="dialog">'+icon('book')+'<strong>书内串记</strong><span>'+count+' 个关联词</span>'+icon('down')+'</button>';
+}
+function definition(n,close=true){
+  const [word,sense,defs]=group().words[n],i=g*20+n;
+  const core='<div class="wordheader"><h3 class="en" lang="en">'+escapeHTML(word)+'</h3>'+(close?'<button class="plain close" aria-label="收起释义" data-action="hide">'+icon('close')+'</button>':'')+'</div>';
+  const intro='<div class="sense"><small>句中义</small>'+escapeHTML(sense)+'</div>';
+  const book='<div class="defs">'+fullDefinition(defs)+'</div><div class="notes">原书第 '+(g+1)+' 页 · 词号 '+(i+1)+'</div>';
+  return '<section class="detail" aria-label="单词释义" aria-live="polite">'+core+intro+book+stemMarkup(i)+memoButton(i)+'</section>';
+}
+const memo=$('notes-dialog'),content=$('memo-body'),title=$('memo-title');
+let trail=[],mask=false;
+$('memo-exit').innerHTML=icon('close');
+$('memo-exit').onclick=()=>memo.close();
+function memoRow({j,sense,label,sourceSense},k,i){
+  const hide=mask?' class="reveal" data-reveal="'+j+'" aria-label="查看 '+escapeHTML(wordAt(j))+' 的释义"':' class="meaning"';
+  const compare=(k==='o'||label==='反义与对照')&&!mask&&sourceSense;
+  const context=compare?(k==='f'?'对照 · ':'')+wordAt(i)+' 取“'+sourceSense+'”':label;
+  const tag=context&&k!=='c'?'<small>'+escapeHTML(context)+'</small>':'';
+  return '<div class="linkrow"><button data-jump="'+j+'" class="other-word" aria-label="串记 '+escapeHTML(wordAt(j))+'">'+enLabel(j)+tag+'</button>'+
+   '<button'+hide+(mask?'':' data-jump="'+j+'"')+'>'+(mask?'看释义':escapeHTML(sense))+'</button></div>';
+}
+function wordPanel(i){
+  const row=catalog[i],section=memoryIndex[i];
+  const context='<p class="context-line">'+tpl(groups[row.gi].lines[row.li],j=>j===row.wi?'<mark>'+enLabel(i)+'</mark>':enLabel(row.gi*20+j))+'</p>';
+  const intro='<details class="memo-info"><summary>原书释义与短句</summary><div class="defs">'+fullDefinition(allWords[i][2])+'</div>'+context+'</details>';
+  const note=section.tips.length?'<div class="word-note">'+section.tips.map(t=>'<p>'+escapeHTML(t)+'</p>').join('')+'</div>':'';
+  const sections=sectionsFor(i);
+  const prompt='<div class="recall-hint">'+(mask?'想好后点「看释义」，点英文可继续串记。':'点关联词继续串记，关闭后回到原句。')+'</div>';
+  const content=sections.map(({k,rows})=>'<section class="set"><h3>'+names[k]+(k==='n'?'<small>只对应右侧义项</small>':'')+'</h3>'+rows.map(r=>memoRow(r,k,i)).join('')+'</section>').join('');
+  return intro+(mask?'':stemMarkup(i)+note)+prompt+content+'<p class="origin">关联词均来自本书。构词提示和串记由助手整理。近义只对应所示义项，使用时还要看语境。</p>';
+}
+function renderMemo(restore=false){
+  const frame=trail[trail.length-1],i=frame.i;
+  title.textContent=wordAt(i);
+  $('memo-source').textContent='第 '+(catalog[i].gi+1)+' 页 · 词号 '+(i+1);
+  $('memo-prev').hidden=trail.length<2;
+  $('memo-mask').textContent=mask?'显示词义':'遮住词义';
+  $('memo-mask').setAttribute('aria-pressed',String(mask));
+  content.innerHTML=wordPanel(i);
+  if(!memo.open)memo.showModal();
+  content.scrollTop=restore?frame.scroll:0;
+  const focusEl=restore?content.querySelector('[data-jump="'+frame.child+'"]'):null;
+  (focusEl||title).focus({preventScroll:true});
+}
+function showMemo(i){
+  if(!allWords[i])return;
+  trail=[{i,scroll:0}];mask=false;renderMemo();
+}
+$('memo-mask').onclick=()=>{
+  mask=!mask;
+  renderMemo();
+  $('memo-mask').focus({preventScroll:true});
+};
+$('memo-prev').onclick=()=>{if(trail.length>1){trail.pop();renderMemo(true)}};
+content.onclick=e=>{
+  const btn=e.target.closest('button');
+  if(!btn)return;
+  if(btn.hasAttribute('data-reveal')){
+    const j=+btn.dataset.reveal;
+    const i=trail[trail.length-1].i;
+    const row=sectionsFor(i).flatMap(x=>x.rows).find(s=>s.j===j);
+    btn.className='meaning revealed';
+    btn.removeAttribute('aria-label');btn.textContent=row.sense;btn.removeAttribute('data-reveal');
+    btn.dataset.jump=String(j);return;
+  }
+  if(!btn.hasAttribute('data-jump'))return;
+  const j=+btn.dataset.jump;
+  Object.assign(trail[trail.length-1],{scroll:content.scrollTop,child:j});
+  trail.push({i:j,scroll:0});
+  renderMemo();
+};
+memo.addEventListener('click',e=>{
+  if(e.target!==memo)return;
+  const r=memo.getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)memo.close();
+});
+memo.addEventListener('close',()=>{trail=[];content.innerHTML=''});
+
 const stepBtn=(a,t,primary,disabled=false)=>'<button class="'+(primary?'primary':'secondary')+'" data-action="'+a+'" '+(disabled?'disabled':'')+'>'+t+'</button>';
-const tip='<div class="tip">'+icon('hand')+'先想词义，点英文查看</div>';
+const tip='<div class="tip">'+icon('hand')+'先想词义，点英文查看释义和串记</div>';
 const statusRow=(title,end)=>'<div class="status"><b>'+title+'</b><span class="divider"></span><span>'+end+'</span></div>';
 function focusView(){
   const l=index(),{lines}=group(),n=lines.length;
@@ -120,7 +271,8 @@ function picks(wi){
   // Use unrelated, distinct senses from other lessons so neighbouring synonyms do not compete.
   for (const other of shuffle(groups.filter(gr=>gr!==group()))) {
     const similar=other.words.filter(item=>item[2].startsWith(type+'.'));
-    const pool=similar.length?similar:other.words;
+    const pool=(similar.length?similar:other.words).filter(row=>!nearWordPairs.has(group().words[wi][0]+'|'+row[0]));
+    if(!pool.length)continue;
     const d=pool[Math.floor(Math.random()*pool.length)][1];
     if (wrong.size===3) break;
     const clean=s=>s.replace(/[的地得使于()了，……\s]/g,'');
@@ -138,7 +290,18 @@ function testView(){
     (score<order.length?stepBtn('mistakes','重练错词 · '+(order.length-score),true):stepBtn('nextread',g<groups.length-1?'学习下一组':'回到短句',true))+'</div>';
   }
   const n=order[at],l=slots[g][n],target=group().words[n][1],answered=responses.length>at;
-  if(!q.options)q.options=picks(n);
+  // If the context sense changed, preserve past scores and refresh this option set only.
+  if(!q.options || !q.options.includes(target)){
+    const oldChoice=q.options?.[q.selected];
+    q.options=picks(n);
+    if(answered && q.selected>=0){
+      q.selected=q.responses[at]?q.options.indexOf(target):q.options.findIndex(t=>t!==target);
+      if(!q.responses[at] && oldChoice) {
+        if(q.options.includes(oldChoice))q.selected=q.options.indexOf(oldChoice);
+        else q.options[q.selected]=oldChoice;
+      }
+    }
+  }
   const line=tpl(group().lines[l],j=>' <span lang="en" class="'+(j===n?'target':'en')+'">'+escapeHTML(group().words[j][0])+'</span> ');
   const items=q.options.map((opt,k)=>{
     const right=answered&&opt===target,wrong=answered&&q.selected===k&&!right;
@@ -146,7 +309,8 @@ function testView(){
   }).join('');
   const answerText=escapeHTML(group().words[n][0])+' · '+escapeHTML(target);
   const feedback=answered?'<div class="feedback" role="status"><b style="color:var(--'+(responses[at]?'green':'red')+')">'+(responses[at]?'答对了':q.selected===-1?'已记入错词':'答错了')+'</b>　'+answerText+'<div class="notes">本轮已答对 '+score+' 词</div></div>':'';
-  return head+'<div class="quizbody"><p class="line">'+line+'</p><div class="tip">第 '+(at+1)+' / '+order.length+' 题 · 选出 '+escapeHTML(group().words[n][0])+' 的句中义</div><div class="answers">'+items+'</div>'+feedback+'</div><div class="btnrow">'+(answered?
+  const revisit=answered?memoButton(g*20+n):'';
+  return head+'<div class="quizbody"><p class="line">'+line+'</p><div class="tip">第 '+(at+1)+' / '+order.length+' 题 · 选出 '+escapeHTML(group().words[n][0])+' 的句中义</div><div class="answers">'+items+'</div>'+feedback+revisit+'</div><div class="btnrow">'+(answered?
     stepBtn('testnext',at+1===order.length?'查看结果':'下一题',true):stepBtn('miss','暂时想不起来',false))+'</div>';
 }
 function answer(k){
@@ -178,6 +342,7 @@ const actions={
 panel.addEventListener('click',e=>{
   const el=e.target.closest('button');if(!el)return;
   const data=el.dataset,keyboard=e.detail===0;
+  if('memo' in data){showMemo(+data.memo);return}
   if('book'in data){
     const k=keyFor(+data.book),i=state.saved.indexOf(k);
     if(i===-1)state.saved.unshift(k);else state.saved.splice(i,1);
@@ -265,7 +430,7 @@ drawer.onclick=e=>{
   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)drawer.close();
 };
 document.addEventListener('keydown',e=>{
-  if(drawer.open||e.metaKey||e.ctrlKey||e.altKey||e.isComposing)return;
+  if(memo.open||drawer.open||e.metaKey||e.ctrlKey||e.altKey||e.isComposing)return;
   if(e.key==='Escape'&&opened!==-1){actions.hide();return}
   if(mode==='focus'&&['ArrowRight','ArrowLeft'].includes(e.key)){
     e.preventDefault();next(e.key==='ArrowRight'?1:-1);
