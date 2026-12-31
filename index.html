@@ -3,247 +3,53 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f6f4ee">
-<title>短句记单词 · 6461 词完整版</title>
+<meta name="theme-color" content="#e9f7ff">
+<title>短句记单词 · 湖畔自习室</title>
 <script>
 try { if (localStorage.getItem('readingTheme') === 'dark') document.documentElement.dataset.theme = 'dark' } catch {}
 </script>
-<style>
-:root{color-scheme:light;--bg:#f6f4ee;--sheet:#fffefb;--ink:#292723;--muted:#706c63;--line:#e4dfd5;--red:#a53d30;--tint:#faece5;--green:#34674c;--fresh:#ebf4eb;--shade:#efece4;--cta:#ab4335;--shadow:0 9px 32px #53351408,0 2px 4px #53351406;--marker:#f5d9cc}
-:root[data-theme=dark]{color-scheme:dark;--bg:#181918;--sheet:#232423;--ink:#f1ece1;--muted:#bbb5aa;--line:#3c3b38;--red:#f5a490;--tint:#422d28;--green:#9cd9ac;--fresh:#25382d;--shade:#30312f;--cta:#a74234;--shadow:none;--marker:#603d34}
-*{box-sizing:border-box}
-body{margin:0;color:var(--ink);background:var(--bg);font:1rem/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;text-rendering:optimizeLegibility}
-button,input,a{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
-button,a{touch-action:manipulation;text-decoration:none}
-button{background:none;border:0;padding:0;cursor:pointer}
-button:disabled{opacity:.37;cursor:default}
-:focus-visible{outline:3px solid var(--red);outline-offset:3px}
-button:not(:disabled):active{transform:translateY(1px)}
-svg{width:1.25rem;height:1.25rem;vertical-align:middle;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
-[hidden]{display:none!important}
-header,.row,.tool,.brand,.tab,.primary,.secondary,.plain,.picker,.progress,.head,.btnrow,.footer,.modebar,.star,.wordheader,.status,.field,.tools,.info{display:flex;align-items:center}
-header,.row,.head,.footer,.modebar,.wordheader,.info{justify-content:space-between}
-main{width:min(100% - 40px,800px);margin:0 auto;padding:0 0 calc(44px + env(safe-area-inset-bottom))}
-header{min-height:93px;border-bottom:1px solid var(--line);gap:8px}
-.brand{gap:11px}
-.brand h1{font-family:Georgia,"Songti SC","Noto Serif CJK SC",serif;margin:0;font-weight:750;font-size:1.36rem;letter-spacing:.035em;line-height:1.35}
-.brand svg{width:2.25rem;height:2.25rem;color:var(--red)}
-.tools{gap:6px}
-.tool,.star,.plain,.picker{gap:6px;min-height:42px;justify-content:center;font-size:.94rem;padding:0 11px;border-radius:10px}
-.tool,.star,.plain{color:var(--muted)}
-.tool.night,.close{width:42px;padding:0}
-.modebar{margin:32px 0 18px;gap:14px}
-.picker{padding:0 14px;gap:10px;background:var(--sheet);border:1px solid var(--line);color:var(--ink);font-weight:600;font-size:1rem;border-radius:12px;min-height:46px}
-.picker svg:first-child{color:var(--red)}
-.picker svg:last-child{width:16px}
-.mode{display:grid;grid-template-columns:repeat(3,1fr);border-radius:12px;background:var(--shade);padding:4px;border:1px solid var(--line)}
-.tab{justify-content:center;gap:6px;min-height:36px;min-width:83px;border-radius:8px;font-size:.91rem;color:var(--muted);font-weight:520}
-.tab svg{height:17px;width:17px}
-.tab[aria-pressed=true]{color:var(--red);background:var(--sheet);box-shadow:0 1px 4px #44331e18;font-weight:680}
-.sheet{background:var(--sheet);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:clamp(24px,5vw,42px);padding-top:26px;padding-bottom:28px}
-.status{gap:12px;font-size:.925rem;flex-wrap:wrap;color:var(--muted);font-variant-numeric:tabular-nums}
-.status b{color:var(--ink);font-size:1rem;font-weight:650}
-.divider{width:1px;height:14px;background:var(--line)}
-.star{margin-right:-10px}
-.star svg{width:19px}
-.saved,.correct{color:var(--green)}
-.star.saved{color:var(--red)}
-.saved svg{fill:var(--marker)}
-.progress{gap:5px;margin-top:4px}
-.segment{padding:9px 0;flex:1}
-.segment:after{content:"";display:block;border-radius:30px;background:var(--shade);height:4px}
-.segment.read:after{background:var(--marker)}
-.segment.on:after{background:var(--red)}
-.line{font-size:clamp(1.48rem,3.6vw,1.95rem);letter-spacing:.018em;line-height:2.04;overflow-wrap:break-word;word-break:normal;text-wrap:pretty;margin:0;font-weight:500}
-.focus .line,.quizbody .line{text-wrap:balance}
-.focus{min-height:clamp(201px,27vh,295px);display:flex;justify-content:center;flex-direction:column;gap:26px;padding:28px 0}
-.word,.en,.target{font-family:Georgia,"Times New Roman","Noto Serif",serif;letter-spacing:0;word-break:normal;overflow-wrap:anywhere}
-.word,.target{display:inline;color:var(--red);font-size:1.13em;padding:0 .03em;margin:0 .12em;font-weight:650;line-height:1.22;box-shadow:inset 0 -0.21em var(--marker);border-radius:2px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
-.word:first-child{margin-left:0}
-.word[aria-expanded=true],.word.marked{background:var(--tint);box-shadow:0 2px var(--red)}
-.tip{display:flex;gap:7px;align-items:center;font-size:.88rem;line-height:1.6;color:var(--muted)}
-.tip svg{width:18px;height:18px}
-.btnrow{padding-top:22px;gap:12px;border-top:1px solid var(--line);justify-content:space-between}
-.primary,.secondary{gap:8px;font-size:1rem;min-height:48px;border-radius:12px;justify-content:center;font-weight:600;flex:1;padding:10px}
-.primary{color:white;background:var(--cta);border:1px solid var(--cta)}
-.secondary{border:1px solid var(--line);background:var(--sheet)}
-.footer{margin:18px -6px 0;gap:8px;color:var(--muted);font-size:.9rem}
-.footer .plain{padding:4px 8px}
-.info{font-size:.875rem;color:var(--muted);margin-top:20px;gap:15px;padding:0 3px}
-#notice{color:var(--red);font-size:.9rem}
-.detail{background:var(--tint);border-radius:14px;padding:16px 20px;animation:slide .16s ease-out}
-.wordheader h3{font-size:1.52rem;color:var(--red);margin:0;overflow-wrap:anywhere}
-.wordheader .plain{margin-right:-9px}
-.sense{font-size:1.1rem;font-weight:650;margin:6px 0;line-height:1.7}
-.sense small{font-size:.84rem;color:var(--red);font-weight:500;margin-right:9px}
-.defs{font-size:1rem;line-height:1.8;margin:10px 0 2px;padding-top:10px;border-top:1px solid color-mix(in srgb,var(--red),transparent 80%);overflow-wrap:anywhere}
-.defs span{color:var(--muted);margin-right:4px;font-size:.91rem}
-.defs p{margin:2px 0}
-.notes{font-size:.84rem;color:var(--muted)}
-.listline{display:grid;grid-template-columns:25px 1fr 37px;gap:12px;padding:21px 0;border-top:1px solid var(--line);align-items:start;scroll-margin-top:12px}
-.listline .line{font-size:1.23rem;line-height:2.05}
-.listline .star{margin:0;width:37px;padding:0}
-.listline .detail{grid-column:2/4;margin-top:6px}
-.ord{font:italic 1rem/2.65 Georgia,serif;color:var(--muted)}
-.head{min-height:42px}
-.listintro{margin:8px 0 22px}
-dialog{background:var(--sheet);border:1px solid var(--line);border-radius:21px;box-shadow:var(--shadow);width:min(535px,calc(100% - 30px));max-height:88vh;max-height:88dvh;padding:0;color:var(--ink);overflow:hidden}
-dialog[open]{display:flex;flex-direction:column}
-dialog::backdrop{background:#17120c66;backdrop-filter:blur(2px)}
-body:has(dialog[open]){overflow:hidden}
-.dialogtop{padding:18px 21px 15px;border-bottom:1px solid var(--line)}
-h2{font-size:1.18rem;margin:0 0 6px}
-.field{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 12px;margin:11px 0 4px;gap:9px;color:var(--muted)}
-.field input{min-width:0;flex:1;background:none;border:0;outline:none;color:var(--ink);font-size:1rem}
-.field:focus-within{outline:2px solid var(--red)}
-#results{overflow:auto;overscroll-behavior:contain;padding:8px 12px max(14px,env(safe-area-inset-bottom));min-height:110px}
-.hit{display:flex;gap:15px;text-align:left;align-items:center;justify-content:space-between;width:100%;font-size:.98rem;padding:13px 11px;border-radius:10px}
-.hit .en{font-size:1.16rem;margin-left:10px;overflow-wrap:anywhere}
-.hit.here{color:var(--red);background:var(--tint)}
-.hit small{color:var(--muted);flex-shrink:0;font-size:.84rem}
-.hit strong{font-weight:600}
-.hit .snippet{margin:4px 0;font-size:1.04rem;line-height:1.75}
-.snippet .en{margin:0 .2em;color:var(--red);font-weight:bold}
-.empty{padding:22px 14px;text-align:center;color:var(--muted)}
-#all{overflow-wrap:anywhere}
-.quizbody{padding:24px 0 28px}
-.quizbody .line{font-size:1.4rem}
-.quizbody .tip{margin-top:10px}
-.answers{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:24px}
-.answer{display:flex;gap:12px;text-align:left;padding:13px 14px;align-items:center;font-size:1rem;border:1px solid var(--line);border-radius:11px;min-height:54px}
-.answer b{color:var(--muted);font-weight:500;font-size:.92rem}
-.answer[disabled]{opacity:.65}
-.answer.correct,.answer.wrong{opacity:1}
-.answer.correct{background:var(--fresh);border-color:var(--green)}
-.answer.wrong{background:var(--tint);color:var(--red);border-color:var(--red)}
-.answer svg{margin-left:auto}
-.feedback{padding:14px 0 0}
-.results{padding:38px 0;text-align:center}
-.results b{font:600 3rem/1.5 Georgia,serif;color:var(--red)}
-.results p{color:var(--muted);margin:0}
-@keyframes slide{from{transform:translateY(4px);opacity:.3}to{transform:translateY(0);opacity:1}}
-@media(hover:hover){.tool:hover,.star:hover,.plain:hover,.hit:hover,.answer:not(:disabled):hover,.secondary:not(:disabled):hover,.picker:hover{background:var(--shade);color:var(--ink)}.word:hover{background:var(--tint)}.primary:not(:disabled):hover{filter:brightness(1.07)}.segment:hover:after{background:var(--red)}}
-@media(max-width:620px){
- main{width:calc(100% - 30px)}
- header{min-height:74px}
- .brand{gap:6px}.brand svg{width:1.8rem;height:1.8rem}.brand h1{font-size:1.18rem}
- .tools{gap:0}.tool{padding:0 8px;font-size:.88rem;gap:4px}.tool svg{width:18px}
- .modebar{margin:20px 0 14px;gap:10px}
- .picker{padding:0 11px;gap:7px;font-size:.94rem;min-height:44px}
- .mode{padding:3px}.tab{min-width:54px;font-size:.9rem}.tab svg{display:none}
- .sheet{padding:17px 20px 21px;border-radius:19px}
- .status{gap:8px;font-size:.85rem}.status b{font-size:.96rem}
- .star{font-size:.86rem;gap:4px}
- .focus{min-height:clamp(223px,34svh,340px);padding:26px 0;gap:24px}
- .line{font-size:1.45rem;line-height:2.08}
- .word{font-size:1.13em}
- .tip{font-size:.85rem}.btnrow{padding-top:19px;gap:9px}
- .footer{margin-top:10px;font-size:.83rem}.footer .plain{font-size:.9rem}
- .listline{gap:6px;grid-template-columns:22px 1fr 30px;padding:17px 0}.listline .line{font-size:1.12rem}.listline .detail{grid-column:1/-1}
- .listline .star{width:31px}.ord{line-height:2.35}
- .detail{padding:12px 14px}.info{font-size:.81rem;margin-top:14px}
- .answer{padding:10px;gap:6px}.answers{gap:8px}.quizbody .line{font-size:1.26rem}
- .hit{gap:7px}.hit .en{margin-left:7px}
- dialog{width:100%;margin:auto 0 0;max-width:100%;border-radius:22px 22px 0 0}
- .dialogtop{padding:14px 18px}.dialogtop h2{margin:0}
-}
-@media(max-width:360px){main{width:calc(100% - 22px)}.brand h1{font-size:1.05rem}.tool{padding:0 6px}.tool.night{width:32px}.picker svg:first-child,.tools .old svg{display:none}.sheet{padding:14px 16px 18px}.tab{min-width:50px}.picker{gap:5px}.line{font-size:1.34rem}.status .divider{display:none}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
-.stems{padding:11px 0 2px;margin-top:11px;border-top:1px solid color-mix(in srgb,var(--red),transparent 81%);font-size:.94rem}
-.stems>div{display:flex;align-items:baseline;gap:10px;padding:2px 0}
-.stems b{font-size:.81rem;font-weight:550;min-width:2em;color:var(--muted);flex:none}
-.stems .en{font-size:1.1rem;color:var(--red);margin-right:4px;font-weight:650}
-.stems span{overflow-wrap:anywhere}
-.memo-btn{display:flex;align-items:center;text-align:left;justify-content:flex-start;gap:8px;width:100%;border:1px solid var(--line);border-radius:11px;padding:10px 13px;min-height:48px;background:var(--sheet);color:var(--green);margin-top:15px}
-.memo-btn svg{width:19px;height:19px}
-.memo-btn svg:last-child{width:15px;transform:rotate(-90deg)}
-.memo-btn span{font-size:.86rem;margin-left:auto;color:var(--muted)}
-#notes-dialog{width:min(560px,calc(100% - 26px));height:min(790px,89dvh);max-height:91dvh;max-width:none}
-.memo-head{flex:none;border-bottom:1px solid var(--line);padding:10px 23px 14px}
-.memo-head .row{gap:6px}
-#memo-prev{color:var(--green);min-height:38px;font-size:.88rem;padding:0 9px;background:var(--fresh)}
-#memo-exit{margin-right:-10px}
-.memo-source{font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums}
-#memo-title{font-size:1.85rem;line-height:1.25;overflow-wrap:anywhere;color:var(--red);margin:0;outline:none}
-#memo-mask{font-size:.9rem;padding:6px 11px;min-height:39px;color:var(--green);background:var(--fresh);border-radius:9px;flex:none}
-#memo-mask[aria-pressed=true]{color:var(--red);background:var(--tint)}
-#memo-body{padding:0 23px calc(19px + env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain}
-.memo-info summary{color:var(--muted);cursor:pointer;font-size:.92rem;padding:12px 0;min-height:44px}
-.memo-info .defs{margin:0;border:none;padding-top:0}
-.context-line{margin:10px 0 16px;overflow-wrap:anywhere;font-size:1.05rem;line-height:1.9}
-.context-line span{margin:0 .19em}
-.context-line mark{background:var(--tint);color:var(--red);border-radius:3px;font-weight:700}
-#memo-body .stems{margin:0 0 10px;padding:8px 0 0;border-color:var(--line)}
-.word-note{background:var(--fresh);border-radius:10px;padding:12px 15px;line-height:1.8;margin:3px 0 15px;overflow-wrap:anywhere}
-.word-note p{margin:0}
-.recall-hint,.origin{color:var(--muted);font-size:.86rem;line-height:1.7}
-.origin{margin:18px 0 4px}
-.set{margin:14px 0 20px}
-.set h3{display:flex;align-items:baseline;justify-content:space-between;font-weight:650;font-size:.94rem;letter-spacing:.025em;padding:0 0 6px;margin:0;color:var(--green);border-bottom:1px solid var(--line)}
-.set h3 small{color:var(--muted);font-size:.79rem;letter-spacing:0;font-weight:450}
-.linkrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;border-bottom:1px solid var(--line);gap:7px}
-.linkrow button{display:block;text-align:left;overflow-wrap:anywhere;min-height:48px;padding:10px 0;line-height:1.4}
-.linkrow .en{display:block;font-size:1.18rem;font-weight:600;color:var(--red)}
-.other-word small{display:block;color:var(--muted);font-size:.79rem;margin-top:2px}
-.linkrow .meaning{text-align:right;font-size:1rem}
-.linkrow .reveal{color:var(--green);font-size:.88rem;justify-self:end;padding:8px 14px;background:var(--fresh);border-radius:8px;min-height:38px;margin:6px 0}
-@media(hover:hover){.linkrow:hover,.memo-info summary:hover{background:var(--bg)}.memo-btn:hover{border-color:var(--green)}}
-@media(max-width:620px){
- #notes-dialog{width:100%;height:89dvh;max-height:94dvh;margin:auto 0 0;border-radius:20px 20px 0 0}
- #memo-body{padding-left:19px;padding-right:19px}
- .memo-head{padding:9px 19px 13px}
- #memo-title{font-size:1.58rem}
- .stems>div{gap:7px}
- .stems b{font-size:.8rem}
- .memo-btn{padding:9px 10px;gap:5px}
- .memo-btn strong{font-size:.94rem}
- .memo-btn span{font-size:.81rem}
- .linkrow .en{font-size:1.12rem}
- #memo-prev{font-size:.83rem;padding:0 7px}
- .memo-source{font-size:.8rem}
- .memo-head .row{gap:3px}
-}
-@media(max-width:350px){.memo-btn svg:last-child{display:none}.memo-source{font-size:.76rem}#memo-mask{padding:5px 7px}#memo-title{font-size:1.42rem}}
 
-.edition{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;font-size:.88rem;color:var(--muted);margin-top:9px;line-height:1.6}
-.edition strong{font-weight:650;color:var(--green)}
-.edition a,#imported a,#restartBook{color:var(--green);text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--green),transparent 57%);text-underline-offset:.24em;padding:6px 0}
-.modebar{margin-top:13px}
-#imported{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:11px 15px;margin:0 0 14px;font-size:.9rem;background:var(--fresh);border-radius:12px;line-height:1.7}
-#imported button{font-size:.9rem;flex:none}
-#dismiss{color:var(--muted);padding:3px 1px}
-#restartBook{padding:0 2px}
-.word-note p+p{margin-top:9px}
-.legacy-home{min-height:38px;display:flex;align-items:center}
-@media(max-width:620px){.edition{font-size:.84rem;margin-top:5px}.modebar{margin-top:9px}.info{gap:8px}.set h3 small{font-size:.78rem}}
-@media(max-width:355px){.edition{font-size:.79rem}.footer .plain{font-size:.85rem;padding:0 4px}.picker{padding:0 8px}.set h3{flex-wrap:wrap;gap:3px}}
-</style>
+<meta name="description" content="在中文短句里记考研英语单词。6461 词，324 组，支持点词串记、收藏和四选一自测。">
+<link rel="icon" type="image/svg+xml" href="scenery/cat.svg">
+<link rel="stylesheet" href="study.css?v=l1">
+<link rel="stylesheet" href="lake.css?v=l1">
 </head>
 <body>
-<main>
-<header>
-  <div class="brand">
-    <svg aria-hidden="true" viewBox="0 0 38 38" stroke-width="2.2">
-      <path d="M19 31Q11 25 3 27V8q10-1 16 5 6-6 16-5v19q-8-2-16 4ZM19 13v18"/>
-      <path d="M8 13q4 0 7 2M8 18q4 0 7 2M24 14q3-2 6-2v9l-3-1-3 3z" fill="currentColor" stroke-width="1.6"/>
-    </svg>
-    <h1>短句记单词</h1>
-  </div>
-  <div class="tools">
-    <button class="tool" id="favorites" type="button">收藏</button>
-    <a class="tool old" href="classic.html">旧课</a>
-    <button class="tool night" id="theme" aria-label="夜间模式" type="button"></button>
-  </div>
-</header>
-<div class="edition"><span><strong>完整版</strong> · 6461 词 · 324 组</span><a href="previous.html">原 3304 词版</a></div>
-<div class="modebar">
-  <button class="picker" id="groups" aria-haspopup="dialog" type="button"></button>
-  <nav class="mode" aria-label="学习模式">
-    <button class="tab" data-mode="focus">逐句</button>
-    <button class="tab" data-mode="list">整组</button>
-    <button class="tab" data-mode="quiz">自测</button>
-  </nav>
+<div class="landscape" aria-hidden="true">
+  <div class="scenery day"></div><div class="scenery night"></div>
+  <div id="fireflies"></div>
 </div>
+<header class="top"><div class="rail">
+  <div class="brand">
+    <img src="scenery/cat.svg" width="46" height="46" alt="">
+    <div class="identity">
+      <h1>短句记单词</h1>
+      <div class="edition"><span>6461 词</span><i></i><span>324 组</span><i class="wide"></i><span class="wide">2820 句</span></div>
+    </div>
+  </div>
+  <nav class="tools" aria-label="学习工具">
+    <button id="lookup" class="tool" aria-label="查词" title="查词" aria-haspopup="dialog"><span>查词</span></button>
+    <button class="tool" id="favorites" title="收藏夹" aria-label="收藏夹" aria-haspopup="dialog"><span>收藏夹</span></button>
+    <button class="tool old" id="archive" title="旧课与原界面" aria-label="旧课与原界面" aria-haspopup="dialog"><span>旧课</span></button>
+    <i class="rule"></i>
+    <button class="tool round" id="vista" aria-label="看风景" title="看风景"></button>
+    <button class="tool round" id="theme" aria-label="夜间模式" title="夜间模式"></button>
+  </nav>
+</div></header>
+<div class="retreat" hidden>
+  <button id="resume" type="button">继续学习</button>
+  <button id="vista-theme" type="button" aria-label="夜间模式"></button>
+</div>
+<main>
+  <div id="reader">
+    <div class="modebar">
+      <button class="picker" id="groups" aria-haspopup="dialog" type="button"></button>
+      <nav class="mode" aria-label="学习模式">
+        <button class="tab" data-mode="focus">逐句</button>
+        <button class="tab" data-mode="list">整组</button>
+        <button class="tab" data-mode="quiz">自测</button>
+      </nav>
+    </div>
 <div hidden id="imported"><div>已按单词接续阅读位置和收藏。原句拆开后，关联的新句会分别收藏。原自测记录留在<a href="previous.html">3304 词版</a>。<button id="restartBook" type="button">从第 1 组读起</button></div><button type="button" id="dismiss" aria-label="关闭提示">知道了</button></div>
 <div id="notice" hidden>浏览器没有开启本地存储，本次进度只在当前页面保留。</div>
 <section class="sheet" id="panel" aria-label="短句学习"></section>
@@ -252,8 +58,15 @@ h2{font-size:1.18rem;margin:0 0 6px}
   <button id="range" class="plain" aria-label="按英文或词号查找"></button>
   <button id="after" class="plain">下一组</button>
 </div>
-<div class="info"><span>2028 考研英语</span><span>324 页 · 2820 句</span></div>
+
+  </div>
 </main>
+<dialog id="archive-list" aria-labelledby="old-title">
+  <div class="row"><h2 id="old-title">旧课与原界面</h2><button id="old-close" class="plain close" aria-label="关闭"></button></div>
+  <a href="plain.html"><b>6461 词 · 原界面</b><small>素色短句，和湖畔版共用学习进度</small></a>
+  <a href="previous.html"><b>3304 词 · 原短句版</b><small>查看之前的收藏与自测记录</small></a>
+  <a href="classic.html"><b>旧课 · 文章阅读</b><small>回到按单元阅读的文章</small></a>
+</dialog>
 <dialog id="drawer" aria-labelledby="drawer-title">
   <div class="dialogtop">
     <div class="row"><h2 id="drawer-title">选组与查词</h2><button class="plain close" id="close" aria-label="关闭"></button></div>
@@ -276,5 +89,16 @@ h2{font-size:1.18rem;margin:0 0 6px}
 <script src="memory.js?v=6461v1"></script>
 <script src="positions.js?v=6461v1"></script>
 <script src="reader.js?v=6461v1"></script>
+<script src="lake.js?v=l1"></script>
+<script>
+// A restored page may predate reading in the other view.
+window.addEventListener('pageshow',event=>{
+  if(!event.persisted)return;
+  try{
+    const last=localStorage.getItem(storeKey);
+    if((last&&last!==JSON.stringify(state))||(localStorage.getItem('readingTheme')==='dark')!==(document.documentElement.dataset.theme==='dark'))location.reload();
+  }catch{}
+});
+</script>
 </body>
 </html>
