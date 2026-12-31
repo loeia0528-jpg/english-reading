@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f6f4ee">
-<title>短句记单词 · 考研英语</title>
+<title>短句记单词 · 6461 词完整版</title>
 <script>
 try { if (localStorage.getItem('readingTheme') === 'dark') document.documentElement.dataset.theme = 'dark' } catch {}
 </script>
@@ -205,6 +205,18 @@ h2{font-size:1.18rem;margin:0 0 6px}
 }
 @media(max-width:350px){.memo-btn svg:last-child{display:none}.memo-source{font-size:.76rem}#memo-mask{padding:5px 7px}#memo-title{font-size:1.42rem}}
 
+.edition{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;font-size:.88rem;color:var(--muted);margin-top:9px;line-height:1.6}
+.edition strong{font-weight:650;color:var(--green)}
+.edition a,#imported a,#restartBook{color:var(--green);text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--green),transparent 57%);text-underline-offset:.24em;padding:6px 0}
+.modebar{margin-top:13px}
+#imported{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:11px 15px;margin:0 0 14px;font-size:.9rem;background:var(--fresh);border-radius:12px;line-height:1.7}
+#imported button{font-size:.9rem;flex:none}
+#dismiss{color:var(--muted);padding:3px 1px}
+#restartBook{padding:0 2px}
+.word-note p+p{margin-top:9px}
+.legacy-home{min-height:38px;display:flex;align-items:center}
+@media(max-width:620px){.edition{font-size:.84rem;margin-top:5px}.modebar{margin-top:9px}.info{gap:8px}.set h3 small{font-size:.78rem}}
+@media(max-width:355px){.edition{font-size:.79rem}.footer .plain{font-size:.85rem;padding:0 4px}.picker{padding:0 8px}.set h3{flex-wrap:wrap;gap:3px}}
 </style>
 </head>
 <body>
@@ -223,6 +235,7 @@ h2{font-size:1.18rem;margin:0 0 6px}
     <button class="tool night" id="theme" aria-label="夜间模式" type="button"></button>
   </div>
 </header>
+<div class="edition"><span><strong>完整版</strong> · 6461 词 · 324 组</span><a href="previous.html">原 3304 词版</a></div>
 <div class="modebar">
   <button class="picker" id="groups" aria-haspopup="dialog" type="button"></button>
   <nav class="mode" aria-label="学习模式">
@@ -231,6 +244,7 @@ h2{font-size:1.18rem;margin:0 0 6px}
     <button class="tab" data-mode="quiz">自测</button>
   </nav>
 </div>
+<div hidden id="imported"><div>已按单词接续阅读位置和收藏。原句拆开后，关联的新句会分别收藏。原自测记录留在<a href="previous.html">3304 词版</a>。<button id="restartBook" type="button">从第 1 组读起</button></div><button type="button" id="dismiss" aria-label="关闭提示">知道了</button></div>
 <div id="notice" hidden>浏览器没有开启本地存储，本次进度只在当前页面保留。</div>
 <section class="sheet" id="panel" aria-label="短句学习"></section>
 <div class="footer">
@@ -238,12 +252,12 @@ h2{font-size:1.18rem;margin:0 0 6px}
   <button id="range" class="plain" aria-label="按英文或词号查找"></button>
   <button id="after" class="plain">下一组</button>
 </div>
-<div class="info"><span>2028 考研英语</span><span>166 组 · 3304 词</span></div>
+<div class="info"><span>2028 考研英语</span><span>324 页 · 2820 句</span></div>
 </main>
 <dialog id="drawer" aria-labelledby="drawer-title">
   <div class="dialogtop">
     <div class="row"><h2 id="drawer-title">选组与查词</h2><button class="plain close" id="close" aria-label="关闭"></button></div>
-    <label class="field"><input type="search" id="query" placeholder="输入英文、词号或组号" aria-label="搜索单词、词号或组号" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+    <label class="field"><input type="search" id="query" inputmode="search" placeholder="输入英文、词号或组号" aria-label="搜索单词、词号或组号" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
   </div>
   <div id="results"></div>
 </dialog>
@@ -258,8 +272,9 @@ h2{font-size:1.18rem;margin:0 0 6px}
   </div>
   <div id="memo-body"></div>
 </dialog>
-<script src="lessons.js?v=3304b"></script>
-<script src="memory.js?v=3304b"></script>
-<script src="reader.js?v=3304b"></script>
+<script src="lessons.js?v=6461v1"></script>
+<script src="memory.js?v=6461v1"></script>
+<script src="positions.js?v=6461v1"></script>
+<script src="reader.js?v=6461v1"></script>
 </body>
 </html>

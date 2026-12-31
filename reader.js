@@ -19,15 +19,50 @@ const escapeHTML = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const tpl = (s,fn) => s.replace(/\{(\d+)\}/g,(_,n)=>fn(+n));
 const nums = line => [...line.matchAll(/\{(\d+)\}/g)].map(m=>+m[1]);
 const pad = n => String(n).padStart(2,'0');
-const storeKey = 'shorts.2028.v1';
+// The old book has a separate key and remains available. A saved line can now span multiple pages.
+const storeKey='shorts.2028.6461.v1',legacyKey='shorts.2028.v1';
 const panel = $('panel'), drawer = $('drawer');
 const modes = [...document.querySelectorAll('.tab')];
-let state = {group:0,pos:{},saved:[],read:{},sessions:{}};
-try {
-  const raw = JSON.parse(localStorage.getItem(storeKey));
-  if(raw && groups[raw.group] && Array.isArray(raw.saved) && raw.read && raw.sessions && raw.pos) state=raw;
-} catch {}
+let state={group:0,pos:{},saved:[],read:{},sessions:{}};
+function upgrade(old,map){
+  const links=key=>{
+    if(!/^\d+-\d+$/.test(key))return [];
+    const [g,l]=key.split('-').map(Number);
+    return map[g]?.[l]||[];
+  };
+  const shifted={group:0,pos:{},saved:[],read:{},sessions:{}};
+  shifted.saved=[...new Set(old.saved.flatMap(links))];
+  for(const [id,seen] of Object.entries(old.read)){
+    const hit=links(id);
+    // Only mark unchanged sentences read. Rewritten sentences include new words.
+    if(seen&&hit.length===1)shifted.read[hit[0]]=true;
+  }
+  const setPosition=(g,l)=>{
+    const id=links(g+'-'+l)[0];
+    if(id===undefined)return;
+    const [page,line]=id.split('-').map(Number);
+    shifted.pos[page]=line;
+    return page;
+  };
+  for(const [page,line] of Object.entries(old.pos))setPosition(page,line);
+  if(old.group!==0||old.pos[0]||old.saved.length||Object.keys(old.read).length>1||Object.keys(old.sessions||{}).length){
+    shifted.group=setPosition(old.group,old.pos[old.group]||0)??0;
+    shifted.upgraded=true;
+  }
+  return shifted;
+}
+try{
+  const current=JSON.parse(localStorage.getItem(storeKey));
+  if(current && groups[current.group] && Array.isArray(current.saved) && current.read && current.sessions && current.pos)state=current;
+  else if(typeof previousLines!=='undefined'){
+    const old=JSON.parse(localStorage.getItem(legacyKey));
+    if(old&&old.read&&old.pos&&Array.isArray(old.saved)&&Number.isInteger(old.group))state=upgrade(old,previousLines);
+  }
+}catch{}
 const save=()=>{try{localStorage.setItem(storeKey,JSON.stringify(state))}catch{$('notice').hidden=false}};
+if(state.upgraded)$('imported').hidden=false;
+$('dismiss').onclick=()=>{$('imported').hidden=true;delete state.upgraded;save()};
+$('restartBook').onclick=()=>{$('dismiss').click();mode='focus';go(0,0)};
 let g = state.group, mode = 'focus', opened = -1, marked = -1, sheetMode, scrollOrigin = null;
 const group = () => groups[g];
 const index = () => state.pos[g]||0;
@@ -70,13 +105,13 @@ function fullDefinition(defs){
   },[]).map(d=>'<p>'+d.replace(/^((?:[a-z]+\. )+)/,'<span>$1</span>')+'</p>').join('');
   return parsed;
 }
-// A cross-reference always points to one of the 3,304 original numbered entries.
+// A cross-reference always points to one of the 6,461 original numbered entries.
 const allWords=groups.flatMap(gr=>gr.words);
 const bookData=typeof studyBook==='undefined'?null:studyBook;
 const memoryIndex=allWords.map(()=>({sections:new Map(),clues:[],tips:[]}));
 const nearWordPairs=new Set();
-const names={f:'派生与同族',n:'近义词',d:'易混辨析',o:'反义与对照',r:'同词根',c:'合成词',a:'同词缀',t:'场景联想'};
-const orderKinds=['f','n','o','d','r','c','t','a'];
+const names={f:'派生与同族',n:'近义词',d:'易混辨析',o:'反义与对照',r:'同词根',c:'合成词',a:'同词缀',t:'场景联想',g:'相同释义'};
+const orderKinds=['f','n','o','d','r','c','t','g','a'];
 const wordAt=i=>allWords[i][0];
 const enLabel=i=>'<span class="en" lang="en">'+escapeHTML(wordAt(i))+'</span>';
 const shortDef=i=>allWords[i][2].replace(/^(?:[a-z]+\.\s*)+/,'').split(/[；，]| [a-z]+\. /)[0];
@@ -85,6 +120,7 @@ function addLink(i,k,j,sense,label='',sourceSense=''){
   const sect=memoryIndex[i].sections;
   if(!sect.has(k))sect.set(k,new Map());
   const group=sect.get(k);
+  if(k==='g')nearWordPairs.add(wordAt(i)+'|'+wordAt(j));
   if(!group.has(j))group.set(j,{j,sense,label,sourceSense});
 }
 for(const [k,label,items]of bookData?.families||[]){
@@ -98,6 +134,7 @@ for(const [a,b,gloss]of bookData?.close||[]){
 }
 for(const [ids,note]of bookData?.tips||[])for(const i of ids)memoryIndex[i].tips.push(note);
 for(const [kind,part,desc,ids]of bookData?.stems||[]){
+  const examples=kind==='a'?[...ids].sort((a,b)=>wordAt(a).length-wordAt(b).length):[];
   for(const i of ids){
     const obj=memoryIndex[i];
     obj.clues.push({kind,part,desc});
@@ -107,7 +144,7 @@ for(const [kind,part,desc,ids]of bookData?.stems||[]){
       for(const j of ids)addLink(i,'r',j,shortDef(j),part);
     }else if(ids.length>1){
       // A few examples suffice for a very common suffix.
-      const byLength=ids.filter(j=>j!==i && !obj.sections.get('f')?.has(j)).sort((a,b)=>wordAt(a).length-wordAt(b).length);
+      const byLength=examples.filter(j=>j!==i && !obj.sections.get('f')?.has(j));
       for(const j of byLength.slice(0,3))addLink(i,'a',j,shortDef(j),part);
     }
   }
@@ -126,6 +163,11 @@ function sectionsFor(i){
       return row;
     });
     if(!rows.length)continue;
+    if(k==='g'){
+      const score=r=>Number(allWords[i][1]===r.sense)*2+Number(allWords[r.j][1]===r.sense)+Number(shortDef(i)===r.sense);
+      rows.sort((a,b)=>score(b)-score(a)||Math.abs(a.j-i)-Math.abs(b.j-i));
+      rows.length=Math.min(rows.length,5);
+    }
     if(k==='a' && shown.size>=4)continue;
     for(const {j} of rows)shown.add(j);
     out.push({k,rows});
@@ -172,7 +214,7 @@ function wordPanel(i){
   const note=section.tips.length?'<div class="word-note">'+section.tips.map(t=>'<p>'+escapeHTML(t)+'</p>').join('')+'</div>':'';
   const sections=sectionsFor(i);
   const prompt='<div class="recall-hint">'+(mask?'想好后点「看释义」，点英文可继续串记。':'点关联词继续串记，关闭后回到原句。')+'</div>';
-  const content=sections.map(({k,rows})=>'<section class="set"><h3>'+names[k]+(k==='n'?'<small>只对应右侧义项</small>':'')+'</h3>'+rows.map(r=>memoRow(r,k,i)).join('')+'</section>').join('');
+  const content=sections.map(({k,rows})=>'<section class="set"><h3>'+names[k]+(k==='n'?'<small>只对应右侧义项</small>':k==='g'?'<small>同一中文义项，用法可能不同</small>':'')+'</h3>'+rows.map(r=>memoRow(r,k,i)).join('')+'</section>').join('');
   return intro+(mask?'':stemMarkup(i)+note)+prompt+content+'<p class="origin">关联词均来自本书。构词提示和串记由助手整理。近义只对应所示义项，使用时还要看语境。</p>';
 }
 function renderMemo(restore=false){
@@ -233,7 +275,7 @@ function focusView(){
     '<nav class="progress" aria-label="本组句子">'+progress+'</nav>'+
     '<div class="focus"><div aria-live="polite">'+sentence(l)+'</div>'+(opened===-1?tip:definition(opened))+'</div>'+
     '<div class="btnrow">'+stepBtn('prev',l===0&&g>0?'上一组末句':'上一句',false,l===0&&g===0)+
-    stepBtn('next',l<n-1?'下一句':g<groups.length-1?'下一组':'回到第一句',true)+'</div>';
+    stepBtn('next',l<n-1?'下一句':g<groups.length-1?'下一组':'回到第 1 组',true)+'</div>';
 }
 function listView(){
   const {words,lines}=group();
@@ -252,7 +294,7 @@ function go(gi,l,wi=-1){
 function next(dir){
   const l=index()+dir;
   if(l<0){if(g>0)go(g-1,groups[g-1].lines.length-1);}
-  else if(l===group().lines.length)go(g===groups.length-1?g:g+1,0);
+  else if(l===group().lines.length)go(g===groups.length-1?0:g+1,0);
   else go(g,l);
 }
 function shuffle(arr){
@@ -320,7 +362,7 @@ function answer(k){
 function render(){
   const end=g*20+group().words.length;
   $('groups').innerHTML=icon('list')+'第 '+pad(g+1)+' 组'+icon('down');
-  $('range').innerHTML=icon('search')+'词号 '+(g*20+1)+'–'+end;
+  $('range').innerHTML=icon('search')+'词号 '+(g*20+1)+(end===g*20+1?'':'–'+end);
   $('before').disabled=g===0;$('after').disabled=g===groups.length-1;
   modes.forEach(t=>t.setAttribute('aria-pressed',String(t.dataset.mode===mode)));
   panel.innerHTML=mode==='focus'?focusView():mode==='list'?listView():testView();
@@ -374,7 +416,7 @@ panel.addEventListener('click',e=>{
 });
 function showResults(){
   const saved=sheetMode==='saved';
-  const input=$('query').value.trim().toLowerCase();
+  const input=$('query').value.trim().toLowerCase().replace(/[’‘]/g,"'").replace(/^(?:词号|编号)\s*(\d+)$/,'$1词');
   const numeric=input.match(/^(?:第\s*)?(\d+)(?:\s*(组|词))?$/);
   let html='';
   if(saved){
@@ -387,11 +429,11 @@ function showResults(){
     }
   }else{
     groups.forEach(({words,lines},gi)=>{
-      if(input&&(!numeric||numeric[2]==='词'||+numeric[1]!==gi+1))return;
+      if(input&&(!numeric||(!numeric[2]&&!input.startsWith('第'))||numeric[2]==='词'||+numeric[1]!==gi+1))return;
       const viewed=lines.filter((_,l)=>state.read[keyFor(l,gi)]).length;
-      html+='<button class="hit '+(gi===g?'here':'')+'" data-group="'+gi+'"><div><strong>第 '+pad(gi+1)+' 组</strong><small class="en">'+escapeHTML(words[0][0])+' · '+escapeHTML(words[words.length-1][0])+'</small><br><small>词号 '+(gi*20+1)+'–'+(gi*20+words.length)+'</small></div><small>'+(viewed?'看过 '+viewed+'/':lines.length+' 句 · ')+(viewed?lines.length:words.length+' 词')+'</small></button>';
+      html+='<button class="hit '+(gi===g?'here':'')+'" data-group="'+gi+'"><div><strong>第 '+pad(gi+1)+' 组</strong><small class="en">'+escapeHTML(words[0][0])+(words.length===1?'':' · '+escapeHTML(words[words.length-1][0]))+'</small><br><small>词号 '+(gi*20+1)+(words.length===1?'':'–'+(gi*20+words.length))+'</small></div><small>'+(viewed?'看过 '+viewed+'/':lines.length+' 句 · ')+(viewed?lines.length:words.length+' 词')+'</small></button>';
     });
-    if(input && numeric?.[2]!=='组'){
+    if(input && numeric?.[2]!=='组' && !(numeric && input.startsWith('第') && !numeric[2])){
       const matches=catalog.filter(o=>numeric?o.n===+numeric[1]:o.word.toLowerCase().includes(input));
       matches.sort((a,b)=>Number(b.word.toLowerCase()===input)-Number(a.word.toLowerCase()===input)||Number(b.word.toLowerCase().startsWith(input))-Number(a.word.toLowerCase().startsWith(input)));
       for(const item of matches){
@@ -404,8 +446,8 @@ function showResults(){
 }
 function openDrawer(type,focusQuery=false){
   sheetMode=type;
-  $('drawer-title').textContent=type==='saved'?'收藏的短句 · '+state.saved.length:'选组与查词 · 166 组';
-  $('query').value='';$('query').placeholder=type==='saved'?'搜收藏里的单词或句子':'输入英文、词号或组号';
+  $('drawer-title').textContent=type==='saved'?'收藏的短句 · '+state.saved.length:'选组与查词 · 324 组';
+  $('query').value='';$('query').placeholder=type==='saved'?'搜收藏里的单词或句子':'输入英文、词号或“第 3 组”';
   showResults();
   drawer.showModal();
   if(focusQuery)$('query').focus();
